@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: namaz-backend
+  namespace: namaz-app
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: namaz-backend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: namaz-backend
+  namespace: namaz-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: namaz-backend
+  template:
+    metadata:
+      labels:
+        app: namaz-backend
+    spec:
+      containers:
+        - name: backend
+          image: shoaibhassan/namaz-app-backend:latest   # apni image tag lagao
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: db-secret
